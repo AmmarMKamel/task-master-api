@@ -93,7 +93,16 @@ namespace TaskMaster.API.Controllers
             var user = await _userManager.FindByEmailAsync(loginRequest.Email);
             var token = await _auth.GenerateJwtToken(user);
 
-            return Ok(new { Token = token });
+            return Ok(new
+            {
+                Token = token,
+                User = new
+                {
+                    user.Id,
+                    user.Email,
+                    user.FullName
+                }
+            });
         }
     }
 }
