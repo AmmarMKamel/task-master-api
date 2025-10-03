@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TaskMaster.API.DTOs.Users;
 using TaskMaster.API.Models;
@@ -12,13 +11,20 @@ namespace TaskMaster.API.Controllers
     public class UsersController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly Auth _auth;
 
-        public UsersController(UserManager<ApplicationUser> userManager)
+        public UsersController(
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
+            Auth auth)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
+            _auth = auth;
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id}", Name = "GetUserById")]
         public async Task<IActionResult> GetById(string id)
         {
             var user = await _userManager.FindByIdAsync(id);
@@ -60,7 +66,34 @@ namespace TaskMaster.API.Controllers
                 return BadRequest(problemDetails);
             }
 
-            return CreatedAtAction(nameof(GetById), new { id = user.Id });
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = user.Id },
+                new UserResponse
+                {
+                    FullName = user.FullName,
+                    Email = user.Email
+                });
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginRequest loginRequest)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(loginRequest.Email, loginRequest.Password, false, false);
+            if (!result.Succeeded)
+            {
+                return Unauthorized(new { Message = "Invalid email or password." });
+            }
+
+            var user = await _userManager.FindByEmailAsync(loginRequest.Email);
+            var token = await _auth.GenerateJwtToken(user);
+
+            return Ok(new { Token = token });
         }
     }
 }
