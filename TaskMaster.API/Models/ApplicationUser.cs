@@ -8,5 +8,8 @@ namespace TaskMaster.API.Models
         [Required(AllowEmptyStrings = false)]
         [Length(3, 100)]
         public required string FullName { get; set; }
+
+        public ICollection<Category> Categories { get; } = [];
+        public ICollection<Task> Tasks { get; } = [];
     }
 }
