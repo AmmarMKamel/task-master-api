@@ -16,6 +16,10 @@ namespace TaskMaster.API.Utilities
                 {
                     key = "Password";
                 }
+                else if (error.Code.Contains("Email"))
+                {
+                    key = "Email";
+                }
                 else
                 {
                     key = "IdentityError";
@@ -23,11 +27,7 @@ namespace TaskMaster.API.Utilities
 
                 if (errorDictionary.ContainsKey(key))
                 {
-                    var existingMessages = errorDictionary[key];
-                    var newMessages = new string[existingMessages.Length + 1];
-                    existingMessages.CopyTo(newMessages, 0);
-                    newMessages[existingMessages.Length] = error.Description;
-                    errorDictionary[key] = newMessages;
+                    errorDictionary[key] = errorDictionary[key].Append(error.Description).ToArray();
                 }
                 else
                 {
