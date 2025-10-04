@@ -17,6 +17,11 @@ namespace TaskMaster.API.Repository
             _dbSet = context.Set<Models.Task>();
         }
 
+        public async Task<Models.Task?> GetByIdAsync(int id)
+        {
+            return await _dbSet.FindAsync(id);
+        }
+
         public async Task<int> GetCountAsync(Expression<Func<Models.Task, bool>> predicate)
         {
             return await _dbSet.CountAsync(predicate);
@@ -38,6 +43,13 @@ namespace TaskMaster.API.Repository
                 .GroupBy(t => t.Category.Name)
                 .Select(g => new TaskCountByCategory { Category = g.Key, Count = g.Count() })
                 .ToListAsync();
+        }
+
+        public async Task<Models.Task> CreateAsync(Models.Task task)
+        {
+            await _dbSet.AddAsync(task);
+            await _context.SaveChangesAsync();
+            return task;
         }
     }
 }

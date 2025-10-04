@@ -10,7 +10,7 @@ namespace TaskMaster.API.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime DueDate { get; set; }
         public TaskPriority Priority { get; set; }
-        public Enums.TaskStatus Status { get; set; }
+        public Enums.TaskStatus Status { get; set; } = Enums.TaskStatus.Pending;
 
         public required string ApplicationUserId { get; set; }
         public ApplicationUser User { get; set; } = null!;

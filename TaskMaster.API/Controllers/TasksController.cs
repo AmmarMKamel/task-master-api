@@ -20,6 +20,34 @@ namespace TaskMaster.API.Controllers
             _taskRepository = taskRepository;
         }
 
+        [HttpGet("{id}", Name = "GetById")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId) || task.ApplicationUserId != userId)
+            {
+                return Forbid();
+            }
+
+            var returnedTask = new TaskResponse
+            {
+                Title = task.Title,
+                Description = task.Description,
+                DueDate = task.DueDate,
+                Status = task.Status,
+                Priority = task.Priority,
+                CategoryId = task.CategoryId
+            };
+
+            return Ok(returnedTask);
+        }
+
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardAsync()
         {
@@ -52,6 +80,45 @@ namespace TaskMaster.API.Controllers
                 TasksPerWeek = tasksPerWeek,
                 TasksByCategory = tasksByCategory
             });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateTaskRequest task)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var newTask = new Models.Task
+            {
+                Title = task.Title,
+                Description = task.Description,
+                DueDate = task.DueDate,
+                Priority = task.Priority,
+                CategoryId = task.CategoryId,
+                ApplicationUserId = userId
+            };
+
+            await _taskRepository.CreateAsync(newTask);
+
+            var returnedTask = new TaskResponse
+            {
+                Title = newTask.Title,
+                Description = newTask.Description,
+                DueDate = newTask.DueDate,
+                Status = newTask.Status,
+                Priority = newTask.Priority,
+                CategoryId = newTask.CategoryId
+            };
+
+            return CreatedAtAction("GetById", new { id = newTask.Id }, returnedTask);
         }
     }
 }
