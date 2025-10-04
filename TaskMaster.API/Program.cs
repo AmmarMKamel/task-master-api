@@ -59,6 +59,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<Auth>();
 
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 var app = builder.Build();
 
