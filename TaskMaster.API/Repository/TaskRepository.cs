@@ -18,9 +18,13 @@ namespace TaskMaster.API.Repository
             _dbSet = context.Set<TaskModel>();
         }
 
-        public async Task<TaskModel?> GetByIdAsync(int id)
+        public async Task<TaskModel?> GetByIdAsync(int id, bool? tracking = true)
         {
-            return await _dbSet.FindAsync(id);
+            var task = tracking == false ?
+                await _dbSet.AsNoTracking().SingleOrDefaultAsync(t => t.Id == id) :
+                await _dbSet.FindAsync(id);
+
+            return task;
         }
 
         public async Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null)
@@ -96,7 +100,13 @@ namespace TaskMaster.API.Repository
             await _context.SaveChangesAsync();
             return task;
         }
-    
+
+        public async Task UpdateAsync(TaskModel task)
+        {
+            _dbSet.Update(task);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task DeleteAsync(TaskModel task)
         {
             _dbSet.Remove(task);

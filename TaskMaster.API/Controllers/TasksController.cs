@@ -5,6 +5,8 @@ using System.Security.Claims;
 using TaskMaster.API.DTOs.Tasks;
 using TaskMaster.API.Enums;
 using TaskMaster.API.Repository;
+using TaskModel = TaskMaster.API.Models.Task;
+using TaskStatusEnum = TaskMaster.API.Enums.TaskStatus;
 
 namespace TaskMaster.API.Controllers
 {
@@ -132,6 +134,48 @@ namespace TaskMaster.API.Controllers
             };
 
             return CreatedAtAction("GetById", new { id = newTask.Id }, returnedTask);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, CreateTaskRequest task)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var existingTask = await _taskRepository.GetByIdAsync(id, false);
+            if (existingTask == null)
+            {
+                return NotFound();
+            }
+
+            if (existingTask.ApplicationUserId != userId)
+            {
+                return Forbid();
+            }
+
+            var updatedTask = new TaskModel
+            {
+                Id = existingTask.Id,
+                Title = task.Title,
+                Description= task.Description,
+                DueDate = task.DueDate,
+                Priority = task.Priority,
+                Status = TaskStatusEnum.Pending,
+                CategoryId = task.CategoryId,
+                ApplicationUserId = existingTask.ApplicationUserId
+            };
+
+            await _taskRepository.UpdateAsync(updatedTask);
+
+            return NoContent();
         }
 
         [HttpDelete("{id}")]

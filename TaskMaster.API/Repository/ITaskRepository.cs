@@ -6,12 +6,13 @@ namespace TaskMaster.API.Repository
 {
     public interface ITaskRepository
     {
-        Task<TaskModel?> GetByIdAsync(int id);
+        Task<TaskModel?> GetByIdAsync(int id, bool? tracking = true);
         Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null);
         Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate);
         Task<IEnumerable<TaskCountByPriority>> GetTasksCountByPriority(string userId);
         Task<IEnumerable<TaskCountByCategory>> GetTasksCountByCategory(string userId);
         Task<TaskModel> CreateAsync(TaskModel task);
+        Task UpdateAsync(TaskModel task);
         Task DeleteAsync(TaskModel task);
         Task MarkAsCompletedAsync(TaskModel task);
     }
