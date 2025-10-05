@@ -2,27 +2,71 @@
 using System.Linq.Expressions;
 using TaskMaster.API.Data;
 using TaskMaster.API.DTOs.Tasks;
-using TaskMaster.API.Models;
+using TaskModel = TaskMaster.API.Models.Task;
 
 namespace TaskMaster.API.Repository
 {
     public class TaskRepository : ITaskRepository
     {
         private readonly ApplicationDbContext _context;
-        private readonly DbSet<Models.Task> _dbSet;
+        private readonly DbSet<TaskModel> _dbSet;
 
         public TaskRepository(ApplicationDbContext context)
         {
             _context = context;
-            _dbSet = context.Set<Models.Task>();
+            _dbSet = context.Set<TaskModel>();
         }
 
-        public async Task<Models.Task?> GetByIdAsync(int id)
+        public async Task<TaskModel?> GetByIdAsync(int id)
         {
             return await _dbSet.FindAsync(id);
         }
 
-        public async Task<int> GetCountAsync(Expression<Func<Models.Task, bool>> predicate)
+        public async Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null)
+        {
+            var query = _dbSet.Where(t => t.ApplicationUserId == userId);
+
+            if (filter != null)
+            {
+                if (filter.Status != null)
+                    query = query.Where(t => t.Status == filter.Status);
+
+                if (filter.Priority != null)
+                    query = query.Where(t => t.Priority == filter.Priority);
+
+                if (filter.CategoryId.HasValue)
+                    query = query.Where(t => t.CategoryId == filter.CategoryId);
+
+                if (filter.DueDate.HasValue)
+                    query = query.Where(t => t.DueDate.Date == filter.DueDate);
+
+                if (filter.DueDateFrom.HasValue)
+                    query = query.Where(t => t.DueDate >= filter.DueDateFrom);
+
+                if (filter.DueDateTo.HasValue)
+                    query = query.Where(t => t.DueDate <= filter.DueDateTo);
+
+                if (!string.IsNullOrEmpty(filter.SearchTerm))
+                    query = query.Where(t => t.Title.Contains(filter.SearchTerm) ||
+                                           t.Description.Contains(filter.SearchTerm));
+            }
+
+            return await query
+                .Select(t => new TaskResponse
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Description = t.Description,
+                    DueDate = t.DueDate,
+                    Priority = t.Priority,
+                    Status = t.Status,
+                    CategoryId = t.CategoryId
+                })
+                .OrderBy(t => t.DueDate)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate)
         {
             return await _dbSet.CountAsync(predicate);
         }
@@ -45,11 +89,17 @@ namespace TaskMaster.API.Repository
                 .ToListAsync();
         }
 
-        public async Task<Models.Task> CreateAsync(Models.Task task)
+        public async Task<TaskModel> CreateAsync(TaskModel task)
         {
             await _dbSet.AddAsync(task);
             await _context.SaveChangesAsync();
             return task;
+        }
+    
+        public async Task DeleteAsync(TaskModel task)
+        {
+            _dbSet.Remove(task);
+            await _context.SaveChangesAsync();
         }
     }
 }

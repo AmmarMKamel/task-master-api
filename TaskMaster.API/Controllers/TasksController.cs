@@ -48,6 +48,19 @@ namespace TaskMaster.API.Controllers
             return Ok(returnedTask);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAll([FromQuery] TaskFilter filter)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
+            }
+
+            var tasks = await _taskRepository.GetAllAsync(userId, filter);
+            return Ok(tasks);
+        }
+        
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardAsync()
         {
@@ -119,6 +132,26 @@ namespace TaskMaster.API.Controllers
             };
 
             return CreatedAtAction("GetById", new { id = newTask.Id }, returnedTask);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId) || task.ApplicationUserId != userId)
+            {
+                return Forbid();
+            }
+
+            await _taskRepository.DeleteAsync(task);
+
+            return NoContent();
         }
     }
 }
