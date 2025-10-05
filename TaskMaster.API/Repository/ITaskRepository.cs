@@ -9,7 +9,7 @@ namespace TaskMaster.API.Repository
         Task<TaskModel?> GetByIdAsync(int id);
         Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null);
         Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate);
-        Task<IEnumerable<TaskCountByWeek>> GetTasksCountByWeek(string userId);
+        Task<IEnumerable<TaskCountByPriority>> GetTasksCountByPriority(string userId);
         Task<IEnumerable<TaskCountByCategory>> GetTasksCountByCategory(string userId);
         Task<TaskModel> CreateAsync(TaskModel task);
         Task DeleteAsync(TaskModel task);

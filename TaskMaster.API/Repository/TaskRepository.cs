@@ -72,19 +72,19 @@ namespace TaskMaster.API.Repository
             return await _dbSet.CountAsync(predicate);
         }
 
-        public async Task<IEnumerable<TaskCountByWeek>> GetTasksCountByWeek(string id)
+        public async Task<IEnumerable<TaskCountByPriority>> GetTasksCountByPriority(string id)
         {
             return await _dbSet
-                .Where(t => t.ApplicationUserId == id)
-                .GroupBy(t => EF.Functions.DateDiffWeek(DateTime.MinValue, t.CreatedAt))
-                .Select(g => new TaskCountByWeek { Week = g.Key, Count = g.Count() })
+                .Where(t => t.ApplicationUserId == id && t.Status != TaskStatusEnum.Completed)
+                .GroupBy(t => t.Priority)
+                .Select(g => new TaskCountByPriority { Priority = g.Key, Count = g.Count() })
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<TaskCountByCategory>> GetTasksCountByCategory(string id)
         {
             return await _dbSet
-                .Where(t => t.ApplicationUserId == id)
+                .Where(t => t.ApplicationUserId == id && t.Status != TaskStatusEnum.Completed)
                 .GroupBy(t => t.Category.Name)
                 .Select(g => new TaskCountByCategory { Category = g.Key, Count = g.Count() })
                 .ToListAsync();

@@ -7,7 +7,7 @@
         public int CompletedTasks { get; set; }
         public int OverdueTasks { get; set; }
 
-        public IEnumerable<TaskCountByWeek> TasksPerWeek { get; set; } = [];
+        public IEnumerable<TaskCountByPriority> TasksByPriority { get; set; } = [];
         public IEnumerable<TaskCountByCategory> TasksByCategory { get; set; } = [];
     }
 }

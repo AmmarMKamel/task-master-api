@@ -80,7 +80,7 @@ namespace TaskMaster.API.Controllers
             var overdueTasks = await _taskRepository.GetCountAsync(
                 t => t.ApplicationUserId == userId && t.Status == Enums.TaskStatus.Pending && t.DueDate < now);
 
-            var tasksPerWeek = await _taskRepository.GetTasksCountByWeek(userId);
+            var tasksByPriority = await _taskRepository.GetTasksCountByPriority(userId);
 
             var tasksByCategory = await _taskRepository.GetTasksCountByCategory(userId);
 
@@ -90,7 +90,7 @@ namespace TaskMaster.API.Controllers
                 PendingTasks = pendingTasks,
                 CompletedTasks = completedTasks,
                 OverdueTasks = overdueTasks,
-                TasksPerWeek = tasksPerWeek,
+                TasksByPriority = tasksByPriority,
                 TasksByCategory = tasksByCategory
             });
         }
