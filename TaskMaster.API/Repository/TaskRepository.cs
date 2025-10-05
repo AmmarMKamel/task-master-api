@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using TaskMaster.API.Data;
 using TaskMaster.API.DTOs.Tasks;
 using TaskModel = TaskMaster.API.Models.Task;
+using TaskStatusEnum = TaskMaster.API.Enums.TaskStatus;
 
 namespace TaskMaster.API.Repository
 {
@@ -99,6 +100,12 @@ namespace TaskMaster.API.Repository
         public async Task DeleteAsync(TaskModel task)
         {
             _dbSet.Remove(task);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task MarkAsCompletedAsync(TaskModel task)
+        {
+            task.Status = TaskStatusEnum.Completed;
             await _context.SaveChangesAsync();
         }
     }

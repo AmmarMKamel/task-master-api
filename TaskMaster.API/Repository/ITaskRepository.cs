@@ -1,17 +1,18 @@
 ﻿using System.Linq.Expressions;
 using TaskMaster.API.DTOs.Tasks;
-using TaskMaster.API.Models;
+using TaskModel = TaskMaster.API.Models.Task;
 
 namespace TaskMaster.API.Repository
 {
     public interface ITaskRepository
     {
-        Task<Models.Task?> GetByIdAsync(int id);
+        Task<TaskModel?> GetByIdAsync(int id);
         Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null);
-        Task<int> GetCountAsync(Expression<Func<Models.Task, bool>> predicate);
+        Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate);
         Task<IEnumerable<TaskCountByWeek>> GetTasksCountByWeek(string userId);
         Task<IEnumerable<TaskCountByCategory>> GetTasksCountByCategory(string userId);
-        Task<Models.Task> CreateAsync(Models.Task task);
-        System.Threading.Tasks.Task DeleteAsync(Models.Task task);
+        Task<TaskModel> CreateAsync(TaskModel task);
+        Task DeleteAsync(TaskModel task);
+        Task MarkAsCompletedAsync(TaskModel task);
     }
 }

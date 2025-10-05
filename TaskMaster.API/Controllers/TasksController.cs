@@ -153,5 +153,19 @@ namespace TaskMaster.API.Controllers
 
             return NoContent();
         }
+
+        [HttpPatch("{id}/complete")]
+        public async Task<IActionResult> MarkAsCompleted(int id)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+
+            await _taskRepository.MarkAsCompletedAsync(task);
+
+            return NoContent();
+        }
     }
 }
