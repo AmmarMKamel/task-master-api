@@ -24,7 +24,9 @@ namespace TaskMaster.API.Utilities
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(ClaimTypes.NameIdentifier, user.Id)
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim("full_name", user.FullName)
             };
 
             var roles = await _userManager.GetRolesAsync(user);
