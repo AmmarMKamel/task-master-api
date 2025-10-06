@@ -99,6 +99,11 @@ namespace TaskMaster.API.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(loginRequest.Email);
+            if (user == null)
+            {
+                return Unauthorized(new { Message = "Invalid email or password." });
+            }
+
             var token = await _auth.GenerateJwtToken(user);
 
             return Ok(new
