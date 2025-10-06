@@ -1,9 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using TaskMaster.API.DTOs.Tasks;
-using TaskMaster.API.Enums;
 using TaskMaster.API.Repository;
 using TaskModel = TaskMaster.API.Models.Task;
 using TaskStatusEnum = TaskMaster.API.Enums.TaskStatus;
@@ -13,7 +10,7 @@ namespace TaskMaster.API.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class TasksController : ControllerBase
+    public class TasksController : AuthorizedControllerBase
     {
         private readonly ITaskRepository _taskRepository;
 
@@ -31,7 +28,7 @@ namespace TaskMaster.API.Controllers
                 return NotFound();
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId) || task.ApplicationUserId != userId)
             {
                 return Forbid();
@@ -53,7 +50,7 @@ namespace TaskMaster.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] TaskFilter filter)
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
@@ -62,11 +59,11 @@ namespace TaskMaster.API.Controllers
             var tasks = await _taskRepository.GetAllAsync(userId, filter);
             return Ok(tasks);
         }
-        
+
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardAsync()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized("User ID not found in token");
@@ -105,7 +102,7 @@ namespace TaskMaster.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
@@ -144,7 +141,7 @@ namespace TaskMaster.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized();
@@ -165,7 +162,7 @@ namespace TaskMaster.API.Controllers
             {
                 Id = existingTask.Id,
                 Title = task.Title,
-                Description= task.Description,
+                Description = task.Description,
                 DueDate = task.DueDate,
                 Priority = task.Priority,
                 Status = TaskStatusEnum.Pending,
@@ -187,7 +184,7 @@ namespace TaskMaster.API.Controllers
                 return NotFound();
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId) || task.ApplicationUserId != userId)
             {
                 return Forbid();
@@ -205,6 +202,12 @@ namespace TaskMaster.API.Controllers
             if (task == null)
             {
                 return NotFound();
+            }
+
+            var userId = GetUserId();
+            if (task.ApplicationUserId != userId)
+            {
+                return Forbid();
             }
 
             await _taskRepository.MarkAsCompletedAsync(task);
