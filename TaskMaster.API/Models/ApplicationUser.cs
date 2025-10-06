@@ -6,7 +6,7 @@ namespace TaskMaster.API.Models
     public class ApplicationUser : IdentityUser
     {
         [Required(AllowEmptyStrings = false)]
-        [Length(3, 100)]
+        [StringLength(100, MinimumLength = 2)]
         public required string FullName { get; set; }
 
         public ICollection<Category> Categories { get; } = [];

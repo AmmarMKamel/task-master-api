@@ -32,6 +32,10 @@ namespace TaskMaster.API.Data
                 .WithMany(u => u.Categories)
                 .HasForeignKey(c => c.ApplicationUserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Category>()
+                .HasIndex(c => new { c.ApplicationUserId, c.Name })
+                .IsUnique();
         }
     }
 }
