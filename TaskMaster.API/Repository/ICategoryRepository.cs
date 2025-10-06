@@ -5,8 +5,9 @@ namespace TaskMaster.API.Repository
 {
     public interface ICategoryRepository
     {
-        Task<Category?> GetByIdAsync(int id);
+        Task<Category?> GetByIdAsync(int id, bool? tracking = true);
         Task<IEnumerable<CategoryResponse>> GetAllAsync(string userId);
         Task<Category> CreateAsync(Category category);
+        System.Threading.Tasks.Task UpdateAsync(Category category);
     }
 }

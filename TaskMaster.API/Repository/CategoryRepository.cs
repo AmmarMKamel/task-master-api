@@ -16,9 +16,12 @@ namespace TaskMaster.API.Repository
             _dbSet = context.Set<Category>();
         }
 
-        public async Task<Category?> GetByIdAsync(int id)
+        public async Task<Category?> GetByIdAsync(int id, bool? tracking = true)
         {
-            var category = await _dbSet.FindAsync(id);
+            var category = tracking == false ?
+                await _dbSet.AsNoTracking().SingleOrDefaultAsync(t => t.Id == id) :
+                await _dbSet.FindAsync(id);
+
             return category;
         }
 
@@ -39,6 +42,12 @@ namespace TaskMaster.API.Repository
             await _dbSet.AddAsync(category);
             await _context.SaveChangesAsync();
             return category;
+        }
+
+        public async System.Threading.Tasks.Task UpdateAsync(Category category)
+        {
+            _dbSet.Update(category);
+            await _context.SaveChangesAsync();
         }
     }
 }

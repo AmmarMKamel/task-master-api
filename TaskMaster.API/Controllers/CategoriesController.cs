@@ -86,5 +86,42 @@ namespace TaskMaster.API.Controllers
                 new { id = newCategory.Id },
                 categoryResponse);
         }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, CreateCategoryRequest createCategoryRequest)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("User ID not found in token");
+            }
+
+            var existingCategory = await _categoryRepository.GetByIdAsync(id, false);
+            if (existingCategory == null)
+            {
+                return NotFound();
+            }
+
+            if (existingCategory.ApplicationUserId != userId)
+            {
+                return Forbid();
+            }
+
+            var newCategory = new Category
+            {
+                Id = existingCategory.Id,
+                Name = createCategoryRequest.Name,
+                ApplicationUserId = existingCategory.ApplicationUserId
+            };
+
+            await _categoryRepository.UpdateAsync(newCategory);
+
+            return NoContent();
+        }
     }
 }
