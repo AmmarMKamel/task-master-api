@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TaskMaster.API.DTOs.Categories;
 using TaskMaster.API.Models;
@@ -10,8 +8,7 @@ namespace TaskMaster.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
-    public class CategoriesController : ControllerBase
+    public class CategoriesController : AuthorizedControllerBase
     {
         private readonly ICategoryRepository _categoryRepository;
 
@@ -27,7 +24,7 @@ namespace TaskMaster.API.Controllers
             if (category == null)
                 return NotFound();
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (category.ApplicationUserId != userId)
                 return Forbid();
 
@@ -43,7 +40,7 @@ namespace TaskMaster.API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (userId == null)
             {
                 return Unauthorized();
@@ -61,7 +58,7 @@ namespace TaskMaster.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized("User ID not found in token");
@@ -95,7 +92,7 @@ namespace TaskMaster.API.Controllers
                 return BadRequest(ModelState);
             }
 
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
             {
                 return Unauthorized("User ID not found in token");
