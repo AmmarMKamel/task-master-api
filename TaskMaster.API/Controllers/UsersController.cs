@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TaskMaster.API.DTOs.Users;
 using TaskMaster.API.Models;
@@ -25,8 +27,14 @@ namespace TaskMaster.API.Controllers
         }
 
         [HttpGet("{id}", Name = "GetUserById")]
+        [Authorize]
         public async Task<IActionResult> GetById(string id)
         {
+            var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (currentUserId != id)
+                return Forbid();
+
             var user = await _userManager.FindByIdAsync(id);
             if (user == null)
             {
