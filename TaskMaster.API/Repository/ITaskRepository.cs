@@ -7,7 +7,7 @@ namespace TaskMaster.API.Repository
     public interface ITaskRepository
     {
         Task<TaskModel?> GetByIdAsync(int id, bool? tracking = true);
-        Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null);
+        Task<PaginatedTaskResponse> GetAllAsync(string userId, TaskFilter? filter = null, int page = 1, int pageSize = 10);
         Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate);
         Task<IEnumerable<TaskCountByPriority>> GetTasksCountByPriority(string userId);
         Task<IEnumerable<TaskCountByCategory>> GetTasksCountByCategory(string userId);

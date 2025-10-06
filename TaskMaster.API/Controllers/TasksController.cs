@@ -48,7 +48,7 @@ namespace TaskMaster.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] TaskFilter filter)
+        public async Task<IActionResult> GetAll([FromQuery] TaskFilter filter, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
         {
             var userId = GetUserId();
             if (string.IsNullOrEmpty(userId))
@@ -56,8 +56,8 @@ namespace TaskMaster.API.Controllers
                 return Unauthorized();
             }
 
-            var tasks = await _taskRepository.GetAllAsync(userId, filter);
-            return Ok(tasks);
+            var paginatedTasks = await _taskRepository.GetAllAsync(userId, filter, page, pageSize);
+            return Ok(paginatedTasks);
         }
 
         [HttpGet("dashboard")]

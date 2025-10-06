@@ -27,7 +27,11 @@ namespace TaskMaster.API.Repository
             return task;
         }
 
-        public async Task<IEnumerable<TaskResponse>> GetAllAsync(string userId, TaskFilter? filter = null)
+        public async Task<PaginatedTaskResponse> GetAllAsync(
+            string userId,
+            TaskFilter? filter = null,
+            int page = 1,
+            int pageSize = 10)
         {
             var query = _dbSet.Where(t => t.ApplicationUserId == userId);
 
@@ -56,7 +60,9 @@ namespace TaskMaster.API.Repository
                                            t.Description.Contains(filter.SearchTerm));
             }
 
-            return await query
+            var totalCount = await query.CountAsync();
+
+            var tasks = await query
                 .Select(t => new TaskResponse
                 {
                     Id = t.Id,
@@ -68,7 +74,15 @@ namespace TaskMaster.API.Repository
                     CategoryId = t.CategoryId
                 })
                 .OrderBy(t => t.DueDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            return new PaginatedTaskResponse
+            {
+                Tasks = tasks,
+                TotalCount = totalCount
+            };
         }
 
         public async Task<int> GetCountAsync(Expression<Func<TaskModel, bool>> predicate)
